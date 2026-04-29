@@ -141,6 +141,15 @@ class _HomePageState extends State<HomePage> {
             child: Column(
               children: [
                 _buildOverlayButton(
+                  icon: Icons.history,
+                  onPressed: () async {
+                    _scannerController.stop();
+                    await context.push('/sales');
+                    if (_isCameraOn && mounted) _scannerController.start();
+                  },
+                ),
+                const SizedBox(height: 16),
+                _buildOverlayButton(
                   icon: Icons.settings,
                   onPressed: () async {
                     _scannerController.stop();

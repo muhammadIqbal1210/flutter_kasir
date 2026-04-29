@@ -3,6 +3,11 @@ import '../../features/product/data/repositories/product_repository_impl.dart';
 import '../../features/product/domain/repositories/product_repository.dart';
 import '../../features/product/domain/usecases/product_usecases.dart';
 import '../../features/product/presentation/bloc/product_bloc.dart';
+import '../../features/sales/data/repositories/sale_repository_impl.dart';
+import '../../features/sales/domain/repositories/sale_repository.dart';
+import '../../features/sales/domain/usecases/get_sales_usecase.dart';
+import '../../features/sales/domain/usecases/save_sale_usecase.dart';
+import '../../features/sales/presentation/bloc/sales_bloc.dart';
 import '../../features/shop/data/repositories/shop_repository_impl.dart';
 import '../../features/shop/domain/repositories/shop_repository.dart';
 import '../../features/shop/domain/usecases/shop_usecases.dart';
@@ -38,6 +43,12 @@ Future<void> init() async {
     ),
   );
 
+  sl.registerFactory(
+    () => SalesBloc(
+      getSalesUseCase: sl(),
+    ),
+  );
+
   // Use cases
   sl.registerLazySingleton(() => GetProductsUseCase(sl()));
   sl.registerLazySingleton(() => AddProductUseCase(sl()));
@@ -58,6 +69,16 @@ Future<void> init() async {
   // Repository
   sl.registerLazySingleton<ShopRepository>(
     () => ShopRepositoryImpl(),
+  );
+
+  // Features - Sales
+  // Use cases
+  sl.registerLazySingleton(() => SaveSaleUseCase(sl()));
+  sl.registerLazySingleton(() => GetSalesUseCase(sl()));
+
+  // Repository
+  sl.registerLazySingleton<SaleRepository>(
+    () => SaleRepositoryImpl(),
   );
 
   // Features - Settings / Printer

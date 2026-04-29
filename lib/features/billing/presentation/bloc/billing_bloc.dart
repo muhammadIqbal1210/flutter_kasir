@@ -3,6 +3,8 @@ import 'package:equatable/equatable.dart';
 import '../../domain/entities/cart_item.dart';
 import 'package:billing_app/features/product/domain/entities/product.dart';
 import 'package:billing_app/features/product/domain/usecases/product_usecases.dart';
+import 'package:billing_app/features/sales/domain/entities/sale.dart';
+import 'package:billing_app/features/sales/domain/usecases/save_sale_usecase.dart';
 import '../../../../core/utils/printer_helper.dart';
 import '../../../../core/data/hive_database.dart';
 
@@ -11,9 +13,12 @@ part 'billing_state.dart';
 
 class BillingBloc extends Bloc<BillingEvent, BillingState> {
   final GetProductByBarcodeUseCase getProductByBarcodeUseCase;
+  final SaveSaleUseCase saveSaleUseCase;
 
-  BillingBloc({required this.getProductByBarcodeUseCase})
-      : super(const BillingState()) {
+  BillingBloc({
+    required this.getProductByBarcodeUseCase,
+    required this.saveSaleUseCase,
+  }) : super(const BillingState()) {
     on<ScanBarcodeEvent>(_onScanBarcode);
     on<AddProductToCartEvent>(_onAddProductToCart);
     on<RemoveProductFromCartEvent>(_onRemoveProductFromCart);
@@ -127,7 +132,24 @@ class BillingBloc extends Bloc<BillingEvent, BillingState> {
           total: state.totalAmount,
           footer: event.footer);
 
+      // Save sale after successful print
+      final sale = Sale(
+        id: DateTime.now().millisecondsSinceEpoch.toString(),
+        date: DateTime.now(),
+        items: state.cartItems,
+        totalAmount: state.totalAmount,
+      );
+      final saveResult = await saveSaleUseCase(sale);
+      saveResult.fold(
+        (failure) => emit(state.copyWith(
+            error: 'Failed to save sale: ${failure.message}',
+            clearError: false)),
+        (_) => null,
+      );
+
       emit(state.copyWith(isPrinting: false, printSuccess: true));
+      // Clear cart after successful sale
+      add(ClearCartEvent());
     } catch (e) {
       emit(state.copyWith(
           isPrinting: false, error: 'Print failed: $e', clearError: false));

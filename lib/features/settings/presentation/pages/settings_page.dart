@@ -109,6 +109,13 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
                 _buildDivider(),
                 _buildListItem(
+                  icon: Icons.receipt_long,
+                  title: 'Sales',
+                  subtitle: 'View sales history and reports',
+                  onTap: () => context.push('/sales'),
+                ),
+                _buildDivider(),
+                _buildListItem(
                   icon: Icons.storefront,
                   title: 'Shop Details',
                   subtitle: 'Edit business info & address',
